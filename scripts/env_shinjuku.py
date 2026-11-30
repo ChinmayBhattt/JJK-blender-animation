@@ -26,7 +26,7 @@ def clear_scene():
 def setup_render_and_world(scene):
     scene.render.engine = "BLENDER_EEVEE"
     scene.frame_start = 1
-    scene.frame_end = 240
+    scene.frame_end = 480
     scene.frame_current = 1
     scene.render.fps = 24
     scene.render.resolution_x = 1280
@@ -268,6 +268,20 @@ def build_shinjuku_street():
 
         chunk.location = (dx * (out_scale + 0.4), dy * (out_scale + 0.4), sz * 0.5)
         chunk.keyframe_insert(data_path="location", frame=235)
+
+        # Second wave: Mahoraga slam (frame 385) & Unlimited Hollow Purple (frame 445)
+        chunk.keyframe_insert(data_path="location", frame=382)
+        chunk.keyframe_insert(data_path="rotation_euler", frame=382)
+        chunk.location = (dx * 1.4, dy * 1.4 - 1.2, rng.uniform(1.0, 4.2))
+        chunk.rotation_euler = (rng.uniform(-3.0, 3.0), rng.uniform(-3.0, 3.0), rng.uniform(-3.0, 3.0))
+        chunk.keyframe_insert(data_path="location", frame=405)
+        chunk.keyframe_insert(data_path="rotation_euler", frame=405)
+        chunk.location = (dx * 1.7, dy * 1.7 - 1.5, sz * 0.5)
+        chunk.keyframe_insert(data_path="location", frame=436)
+        chunk.location = (dx * 2.6, dy * 2.6, rng.uniform(2.5, 6.8))
+        chunk.rotation_euler = (rng.uniform(-5.0, 5.0), rng.uniform(-5.0, 5.0), rng.uniform(-5.0, 5.0))
+        chunk.keyframe_insert(data_path="location", frame=480)
+        chunk.keyframe_insert(data_path="rotation_euler", frame=480)
 
     return env_col
 

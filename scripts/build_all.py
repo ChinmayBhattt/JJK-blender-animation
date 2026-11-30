@@ -22,9 +22,22 @@ def main():
     env_shinjuku.clear_scene()
     env_shinjuku.setup_render_and_world(bpy.context.scene)
     env_shinjuku.build_shinjuku_street()
-    gojo, sukuna = characters.build_characters()
+    gojo, sukuna, mahoraga = characters.build_characters()
     vfx.build_vfx()
-    fight_anim.animate_fight(gojo, sukuna)
+    fight_anim.animate_fight(gojo, sukuna, mahoraga)
+
+    mix_wav = "/Users/chinmaybhatt/blend/audio/fight_mix.wav"
+    if os.path.exists(mix_wav):
+        s = bpy.context.scene
+        if not s.sequence_editor:
+            s.sequence_editor_create()
+        se = s.sequence_editor
+        coll = se.strips if hasattr(se, "strips") else se.sequences
+        for st in list(coll):
+            coll.remove(st)
+        snd_strip = coll.new_sound(name="Gojo_vs_Sukuna_Audio", filepath=mix_wav, channel=1, frame_start=1)
+        snd_strip.volume = 1.0
+        s.sync_mode = "AUDIO_SYNC"
 
     blend_path = "/Users/chinmaybhatt/blend/gojo_vs_sukuna.blend"
     try:

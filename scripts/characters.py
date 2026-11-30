@@ -150,7 +150,7 @@ def _merge_bmeshes(bm_list):
     return out
 
 
-def _build_armature(name, height_scale, col):
+def _build_armature(name, height_scale, col, include_wheel=False):
     """Build standard humanoid bone hierarchy facing +Y."""
     s = height_scale
     arm_data = bpy.data.armatures.new(name + "_Armature")
@@ -175,7 +175,10 @@ def _build_armature(name, height_scale, col):
     spine = add_bone("spine", (0, 0, 1.07), (0, 0, 1.29), pelvis, True)
     chest = add_bone("chest", (0, 0, 1.29), (0, 0, 1.50), spine, True)
     neck = add_bone("neck", (0, 0, 1.50), (0, 0, 1.58), chest, True)
-    add_bone("head", (0, 0, 1.58), (0, 0, 1.84), neck, True)
+    head = add_bone("head", (0, 0, 1.58), (0, 0, 1.84), neck, True)
+    if include_wheel:
+        # Wheel hovers above & slightly behind head; local +Y points straight up +Z so Y-twist spins the wheel!
+        add_bone("wheel", (0, -0.05, 1.98), (0, -0.05, 2.20), chest, False)
 
     for side, sx in (("L", -1.0), ("R", 1.0)):
         sh = add_bone(f"shoulder.{side}", (sx * 0.06, 0, 1.44), (sx * 0.175, 0, 1.43), chest)
@@ -469,6 +472,126 @@ def build_sukuna(col):
     return arm_obj
 
 
+def build_mahoraga(col):
+    """Build Divine General Mahoraga (~2.85m hulking shikigami with 4 head-wings, 8-handled wheel, and arm blade)."""
+    s = 1.52  # ~2.85m towering height!
+    arm_obj = _build_armature("Mahoraga_Rig", s, col, include_wheel=True)
+
+    mat_skin = make_toon_material("Maho_Skin", (0.86, 0.87, 0.91), (0.50, 0.52, 0.62), rim_color=(0.85, 0.88, 1.0), rim_strength=0.18)
+    mat_hair = make_toon_material("Maho_Hair", (0.84, 0.85, 0.90), (0.52, 0.54, 0.62), rim_strength=0.12)
+    mat_hakama = make_toon_material("Maho_Hakama", (0.14, 0.14, 0.18), (0.04, 0.04, 0.06), rim_color=(0.6, 0.4, 0.8), rim_strength=0.15)
+    mat_sash = make_toon_material("Maho_Sash", (0.48, 0.16, 0.36), (0.24, 0.06, 0.18), rim_strength=0.10)
+    mat_gold = make_toon_material("Maho_WheelGold", (0.95, 0.76, 0.24), (0.60, 0.42, 0.10), rim_color=(1.0, 0.92, 0.55), rim_strength=0.30)
+    mat_blade = make_toon_material("Maho_Blade", (0.82, 0.79, 0.72), (0.45, 0.43, 0.38), rim_color=(1.0, 0.88, 0.65), rim_strength=0.22)
+    mat_dark = make_toon_material("Maho_Dark", (0.06, 0.06, 0.08), (0.02, 0.02, 0.03), rim_strength=0.04)
+
+    # Thick monstrous neck + eyeless head with snarl mouth + 4 head-wings + white back tail
+    _create_bmesh_obj("Maho_Neck", _bm_tapered_limb((0, -0.015 * s, 1.46 * s), (0, 0.0 * s, 1.63 * s), 0.082 * s, 0.068 * s, 14, 4), mat_skin, arm_obj, "neck", col)
+    _create_bmesh_obj("Maho_Head", _bm_ellipsoid((0, 0.01 * s, 1.71 * s), (0.095 * s, 0.115 * s, 0.132 * s), 18, 12), mat_skin, arm_obj, "head", col)
+    # Jagged dark snarl mouth (no eyes!)
+    _create_bmesh_obj("Maho_Snarl", _bm_ellipsoid((0, 0.102 * s, 1.655 * s), (0.064 * s, 0.026 * s, 0.024 * s), 14, 8), mat_dark, arm_obj, "head", col, outline=False)
+    _create_bmesh_obj("Maho_Teeth", _bm_ellipsoid((0, 0.110 * s, 1.655 * s), (0.052 * s, 0.018 * s, 0.013 * s), 12, 6), mat_skin, arm_obj, "head", col, outline=False)
+
+    # 4 iconic head-wings (2 large upper temple wings, 2 smaller cheek wings)
+    wing_bms = []
+    for sx in (-1.0, 1.0):
+        wing_bms.append(_bm_hair_lock([
+            Vector((sx * 0.08, 0.02, 1.74)) * s,
+            Vector((sx * 0.18, -0.04, 1.78)) * s,
+            Vector((sx * 0.27, -0.14, 1.82)) * s,
+            Vector((sx * 0.34, -0.24, 1.86)) * s,
+        ], [0.036 * s, 0.044 * s, 0.028 * s], thickness_ratio=0.30))
+        wing_bms.append(_bm_hair_lock([
+            Vector((sx * 0.08, 0.03, 1.67)) * s,
+            Vector((sx * 0.15, -0.02, 1.68)) * s,
+            Vector((sx * 0.22, -0.10, 1.70)) * s,
+        ], [0.024 * s, 0.020 * s], thickness_ratio=0.30))
+    _create_bmesh_obj("Maho_HeadWings", _merge_bmeshes(wing_bms), mat_skin, arm_obj, "head", col)
+
+    # Long flowing white spine-tail hair behind head
+    bm_tail = _bm_hair_lock([
+        Vector((0, -0.09, 1.73)) * s,
+        Vector((0, -0.18, 1.64)) * s,
+        Vector((0, -0.25, 1.48)) * s,
+        Vector((0, -0.28, 1.28)) * s,
+    ], [0.055 * s, 0.068 * s, 0.045 * s], thickness_ratio=0.45)
+    _create_bmesh_obj("Maho_HairTail", bm_tail, mat_hair, arm_obj, "head", col)
+
+    # EIGHT-HANDLED WHEEL (Dharmachakra hovering at z ~ 1.98*s = 3.0m, bound to "wheel" bone!)
+    wheel_parts = []
+    wz = 1.98 * s
+    wy = -0.05 * s
+    # Outer ring (torus built via segments)
+    r_wheel = 0.28 * s
+    r_tube = 0.022 * s
+    segs = 28
+    ring_verts = []
+    for i in range(segs):
+        ang = (i / segs) * math.tau
+        rad_dir = Vector((math.cos(ang), math.sin(ang), 0))
+        c = Vector((0, wy, wz)) + rad_dir * r_wheel
+        sub_r = []
+        for j in range(8):
+            phi = (j / 8.0) * math.tau
+            sub_r.append(c + (rad_dir * math.cos(phi) + Vector((0, 0, 1)) * math.sin(phi)) * r_tube)
+        ring_verts.append(sub_r)
+    bm_ring = bmesh.new()
+    v_grid = [[bm_ring.verts.new(pt) for pt in r] for r in ring_verts]
+    for i in range(segs):
+        inext = (i + 1) % segs
+        for j in range(8):
+            jn = (j + 1) % 8
+            bm_ring.faces.new((v_grid[i][j], v_grid[inext][j], v_grid[inext][jn], v_grid[i][jn]))
+    wheel_parts.append(bm_ring)
+    wheel_parts.append(_bm_ellipsoid((0, wy, wz), (0.055 * s, 0.055 * s, 0.024 * s), 14, 8))
+    # 8 Spokes + Handle Spheres
+    for i in range(8):
+        ang = (i / 8.0) * math.tau
+        dx, dy = math.cos(ang), math.sin(ang)
+        p_in = (dx * 0.04 * s, wy + dy * 0.04 * s, wz)
+        p_out = (dx * (r_wheel + 0.09 * s), wy + dy * (r_wheel + 0.09 * s), wz)
+        wheel_parts.append(_bm_tapered_limb(p_in, p_out, 0.015 * s, 0.013 * s, 8, 2, bulge_amt=0.0))
+        wheel_parts.append(_bm_ellipsoid(p_out, (0.030 * s, 0.030 * s, 0.030 * s), 10, 8))
+    _create_bmesh_obj("Maho_Wheel", _merge_bmeshes(wheel_parts), mat_gold, arm_obj, "wheel", col, outline_thickness=0.005)
+
+    # Hulking Muscular Torso & Purple Sash & Dark Hakama
+    _create_bmesh_obj("Maho_Pelvis", _bm_ellipsoid((0, 0, 0.96 * s), (0.195 * s, 0.145 * s, 0.125 * s), 16, 10), mat_hakama, arm_obj, "pelvis", col)
+    _create_bmesh_obj("Maho_Waist", _bm_tapered_limb((0, 0, 1.01 * s), (0, 0, 1.29 * s), 0.165 * s, 0.215 * s, 16, 4), mat_skin, arm_obj, "spine", col)
+    _create_bmesh_obj("Maho_Chest", _bm_ellipsoid((0, 0.015 * s, 1.39 * s), (0.265 * s, 0.165 * s, 0.155 * s), 18, 12), mat_skin, arm_obj, "chest", col)
+    _create_bmesh_obj("Maho_Sash", _bm_ellipsoid((0, 0, 1.01 * s), (0.202 * s, 0.152 * s, 0.048 * s), 16, 8), mat_sash, arm_obj, "pelvis", col)
+
+    # Massive Arms + SWORD OF EXTERMINATION strapped to right forearm!
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        ua0 = Vector((sx * 0.20 * s, 0, 1.43 * s))
+        ua1 = Vector((sx * 0.36 * s, 0.02 * s, 1.20 * s))
+        fa1 = Vector((sx * 0.44 * s, 0.12 * s, 0.96 * s))
+        _create_bmesh_obj(f"Maho_Shoulder_{side}", _bm_ellipsoid(ua0, (0.092 * s, 0.090 * s, 0.088 * s), 12, 8), mat_skin, arm_obj, f"upper_arm.{side}", col)
+        _create_bmesh_obj(f"Maho_UpperArm_{side}", _bm_tapered_limb(ua0, ua1, 0.078 * s, 0.066 * s, 14, 4), mat_skin, arm_obj, f"upper_arm.{side}", col)
+        _create_bmesh_obj(f"Maho_Forearm_{side}", _bm_tapered_limb(ua1, fa1, 0.068 * s, 0.052 * s, 14, 4), mat_skin, arm_obj, f"forearm.{side}", col)
+        _create_bmesh_obj(f"Maho_Hand_{side}", _bm_ellipsoid((sx * 0.45 * s, 0.14 * s, 0.90 * s), (0.044 * s, 0.052 * s, 0.072 * s), 12, 8), mat_skin, arm_obj, f"hand.{side}", col)
+
+    # Sword of Extermination extending past Mahoraga's right forearm!
+    fa_dir = (Vector((0.44, 0.12, 0.96)) - Vector((0.36, 0.02, 1.20))).normalized()
+    hilt_p = Vector((0.40, 0.07, 1.08)) * s + Vector((0.055 * s, 0.03 * s, 0.0))
+    blade_pts = [
+        hilt_p - fa_dir * (0.12 * s),
+        hilt_p + fa_dir * (0.25 * s),
+        hilt_p + fa_dir * (0.62 * s) + Vector((0.03 * s, 0.04 * s, 0.0)),
+        hilt_p + fa_dir * (0.98 * s) + Vector((0.01 * s, 0.06 * s, 0.0)),
+    ]
+    bm_blade = _bm_hair_lock(blade_pts, [0.055 * s, 0.072 * s, 0.048 * s], thickness_ratio=0.22)
+    _create_bmesh_obj("Maho_Blade", bm_blade, mat_blade, arm_obj, "forearm.R", col, smooth=False, outline=True, outline_thickness=0.005)
+    _create_bmesh_obj("Maho_BladeStrap", _bm_tapered_limb(Vector((0.37, 0.04, 1.15)) * s, Vector((0.43, 0.10, 1.00)) * s, 0.068 * s, 0.058 * s, 12, 2), mat_dark, arm_obj, "forearm.R", col, outline=False)
+
+    # Heavy Hakama Legs & Bare Feet
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        _create_bmesh_obj(f"Maho_Thigh_{side}", _bm_tapered_limb((sx * 0.12 * s, 0, 0.94 * s), (sx * 0.13 * s, 0.01 * s, 0.50 * s), 0.125 * s, 0.115 * s, 14, 5), mat_hakama, arm_obj, f"thigh.{side}", col)
+        _create_bmesh_obj(f"Maho_Shin_{side}", _bm_tapered_limb((sx * 0.13 * s, 0.01 * s, 0.50 * s), (sx * 0.13 * s, -0.02 * s, 0.10 * s), 0.108 * s, 0.078 * s, 14, 5), mat_hakama, arm_obj, f"shin.{side}", col)
+        _create_bmesh_obj(f"Maho_Foot_{side}", _bm_ellipsoid((sx * 0.13 * s, 0.06 * s, 0.045 * s), (0.058 * s, 0.145 * s, 0.045 * s), 12, 8), mat_skin, arm_obj, f"foot.{side}", col)
+
+    return arm_obj
+
+
 def build_characters():
     char_col = get_or_create_collection("Characters")
     for obj in list(char_col.objects):
@@ -476,15 +599,18 @@ def build_characters():
 
     gojo = build_gojo(char_col)
     sukuna = build_sukuna(char_col)
+    mahoraga = build_mahoraga(char_col)
 
     gojo.location = (0.0, -2.5, 0.0)
     gojo.rotation_euler = (0.0, 0.0, 0.0)
     sukuna.location = (0.0, 2.5, 0.0)
     sukuna.rotation_euler = (0.0, 0.0, math.pi)
+    mahoraga.location = (0.0, 2.2, -3.5)  # Hidden underground until summoned at frame 255!
+    mahoraga.rotation_euler = (0.0, 0.0, math.pi)
 
-    return gojo, sukuna
+    return gojo, sukuna, mahoraga
 
 
 if __name__ == "__main__":
     build_characters()
-    print("Detailed Gojo and Sukuna built successfully.")
+    print("Detailed Gojo, Sukuna, and Mahoraga built successfully.")

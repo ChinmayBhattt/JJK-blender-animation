@@ -282,8 +282,10 @@ def build_vfx():
         _key_vis_and_scale(obj, 228, (1.65 * base_s, 1.65 * base_s, 1.65 * base_s), visible=True)
         _key_loc_rot(obj, 240, loc=(0.0, 4.2, 1.35), rot=(2.8, 5.2, 3.6))
         _key_vis_and_scale(obj, 240, (2.45 * base_s, 2.45 * base_s, 2.45 * base_s), visible=True)
+        # Dissipate cleanly as Part 2 begins (smoke clears for Mahoraga summoning)
+        _key_vis_and_scale(obj, 246, (3.2 * base_s, 3.2 * base_s, 3.2 * base_s), visible=False)
 
-    # Sukuna's desperate X-slash defense on frames 222-240
+    # Sukuna's desperate X-slash defense on frames 222-245
     for idx, rz in enumerate((math.radians(-65), math.radians(-115))):
         sh_sl = _make_crescent_slash(f"VFX_Sukuna_DefenseSlash_{idx}", 1.1, 0.35, 0.03, mat_slash, vfx_col)
         _key_vis_and_scale(sh_sl, 1, (0.01, 0.01, 0.01), visible=False)
@@ -292,5 +294,142 @@ def build_vfx():
         _key_vis_and_scale(sh_sl, 225, (1.3, 1.3, 1.3), visible=True)
         _key_loc_rot(sh_sl, 240, loc=(0.0, 3.2, 1.35), rot=(0.6 if idx == 0 else -0.6, 0.4, rz))
         _key_vis_and_scale(sh_sl, 240, (1.6, 1.6, 1.6), visible=True)
+        _key_vis_and_scale(sh_sl, 245, (0.01, 0.01, 0.01), visible=False)
+
+    # =========================================================================
+    # PART 2 VFX (Frames 241 - 480): TEN SHADOWS MAHORAGA -> UNLIMITED HOLLOW
+    # =========================================================================
+    mat_shadow = make_emission_material("VFX_TenShadows", (0.12, 0.04, 0.22), strength=1.8, alpha=0.88)
+    mat_shadow_rim = make_fresnel_aura_material("VFX_Shadow_Aura", (0.45, 0.16, 0.85), strength=3.6, max_alpha=0.82, power=0.45)
+    mat_gold_vfx = make_emission_material("VFX_AdaptGold", (1.0, 0.82, 0.22), strength=5.0)
+    mat_maho_slash = make_emission_material("VFX_MahoSlash", (1.0, 0.92, 0.68), strength=4.2)
+
+    # 8. Ten Shadows Summoning Pool & Dark Shadow Pillar (frames 250-284)
+    shadow_pool = _make_sphere("VFX_ShadowPool", 1.0, mat_shadow, vfx_col)
+    _key_loc_rot(shadow_pool, 1, loc=(0.0, 2.2, 0.03))
+    _key_vis_and_scale(shadow_pool, 1, (0.01, 0.01, 0.01), visible=False)
+    _key_vis_and_scale(shadow_pool, 249, (0.01, 0.01, 0.01), visible=False)
+    _key_vis_and_scale(shadow_pool, 255, (2.4, 2.4, 0.05), visible=True)
+    _key_vis_and_scale(shadow_pool, 278, (3.2, 3.2, 0.06), visible=True)
+    _key_vis_and_scale(shadow_pool, 286, (0.01, 0.01, 0.01), visible=False)
+
+    shadow_pillar = _make_sphere("VFX_ShadowPillar", 1.0, mat_shadow_rim, vfx_col)
+    _key_loc_rot(shadow_pillar, 1, loc=(0.0, 2.2, 1.6))
+    _key_vis_and_scale(shadow_pillar, 1, (0.01, 0.01, 0.01), visible=False)
+    _key_vis_and_scale(shadow_pillar, 256, (0.01, 0.01, 0.01), visible=False)
+    _key_vis_and_scale(shadow_pillar, 265, (1.4, 1.4, 2.8), visible=True)
+    _key_vis_and_scale(shadow_pillar, 280, (1.8, 1.8, 3.4), visible=True)
+    _key_vis_and_scale(shadow_pillar, 286, (0.01, 0.01, 0.01), visible=False)
+
+    # 9. Mahoraga Sword of Extermination Slashes (Beat 7: 300-314 & Beat 8: 382-396)
+    for idx, (f0, f1, p0, p1, rot) in enumerate([
+        (300, 312, (0.3, -0.5, 2.0), (-0.4, -2.5, 1.2), (math.radians(35), math.radians(-55), math.radians(-90))),
+        (382, 394, (0.2, -0.8, 1.9), (0.0, -3.8, 1.1), (math.radians(-25), math.radians(60), math.radians(-90))),
+    ]):
+        ms = _make_crescent_slash(f"VFX_MahoSlash_{idx}", 1.45, 0.45, 0.04, mat_maho_slash, vfx_col)
+        _key_vis_and_scale(ms, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(ms, f0 - 1, (0.01, 0.01, 0.01), visible=False)
+        _key_loc_rot(ms, f0, loc=p0, rot=rot)
+        _key_vis_and_scale(ms, f0, (1.0, 1.0, 1.0), visible=True)
+        _key_loc_rot(ms, f1, loc=p1, rot=rot)
+        _key_vis_and_scale(ms, f1, (1.35, 1.35, 1.35), visible=True)
+        _key_vis_and_scale(ms, f1 + 3, (0.01, 0.01, 0.01), visible=False)
+
+    # 10. Sukuna 2v1 Flanking Dismantle Slashes (frames 322-336)
+    for idx, (f0, p0, p1, rz) in enumerate([
+        (322, (1.1, -1.6, 1.3), (-0.6, -2.6, 1.25), math.radians(-145)),
+        (326, (1.2, -1.7, 1.5), (-0.8, -2.7, 1.40), math.radians(-135)),
+    ]):
+        fl = _make_crescent_slash(f"VFX_FlankSlash_{idx}", 0.9, 0.30, 0.03, mat_slash, vfx_col)
+        _key_vis_and_scale(fl, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(fl, f0 - 1, (0.01, 0.01, 0.01), visible=False)
+        _key_loc_rot(fl, f0, loc=p0, rot=(0.2, 0.0, rz))
+        _key_vis_and_scale(fl, f0, (1.0, 1.0, 1.0), visible=True)
+        _key_loc_rot(fl, f0 + 9, loc=p1, rot=(0.2, 0.0, rz))
+        _key_vis_and_scale(fl, f0 + 11, (0.01, 0.01, 0.01), visible=False)
+
+    # 11. Gojo Point-Blank Reversal Red Blast vs Mahoraga (frames 342-356)
+    red2_core = _make_sphere("VFX_Red2_Core", 0.32, mat_red, vfx_col)
+    red2_aura = _make_sphere("VFX_Red2_Aura", 0.58, mat_red_soft, vfx_col)
+    for orb in (red2_core, red2_aura):
+        _key_vis_and_scale(orb, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(orb, 341, (0.01, 0.01, 0.01), visible=False)
+        _key_loc_rot(orb, 342, loc=(0.0, -2.5, 1.38))
+        _key_vis_and_scale(orb, 345, (1.0, 1.0, 1.0), visible=True)
+        _key_loc_rot(orb, 351, loc=(0.0, -0.4, 1.65))
+        _key_vis_and_scale(orb, 353, (2.6, 2.6, 2.6), visible=True)
+        _key_vis_and_scale(orb, 357, (0.01, 0.01, 0.01), visible=False)
+
+    # 12. Mahoraga Adaptation Golden Ring (frames 358-374 above wheel at z=3.0m)
+    adapt_ring = _make_torus_ring("VFX_Adapt_GoldenRing", 1.0, 0.055, mat_gold_vfx, vfx_col)
+    _key_loc_rot(adapt_ring, 1, loc=(0.0, 0.4, 3.05))
+    _key_vis_and_scale(adapt_ring, 1, (0.01, 0.01, 0.01), visible=False)
+    _key_vis_and_scale(adapt_ring, 357, (0.01, 0.01, 0.01), visible=False)
+    _key_vis_and_scale(adapt_ring, 359, (0.55, 0.55, 0.55), visible=True)
+    _key_vis_and_scale(adapt_ring, 370, (2.2, 2.2, 0.6), visible=True)
+    _key_vis_and_scale(adapt_ring, 374, (2.5, 2.5, 0.01), visible=False)
+
+    # Shockwaves for Part 2 (Mahoraga landing 280, Red hit 351, Mahoraga slam 386, Ult Purple 439)
+    for idx, (f_hit, loc, max_s) in enumerate([
+        (280, (0.0, 2.2, 0.15), 3.6),
+        (351, (0.0, -0.4, 1.65), 3.2),
+        (386, (0.0, -2.0, 0.25), 4.5),
+        (439, (0.0, 0.5, 3.6), 9.5),
+    ]):
+        ring = _make_shockwave_ring(f"VFX_Shockwave_P2_{idx}", mat_shock, vfx_col)
+        _key_loc_rot(ring, 1, loc=loc, rot=(0.2, 0.1, 0.0))
+        _key_vis_and_scale(ring, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(ring, f_hit - 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(ring, f_hit, (0.3, 0.3, 0.3), visible=True)
+        _key_vis_and_scale(ring, f_hit + 10, (max_s, max_s, max_s * 0.4), visible=True)
+        _key_vis_and_scale(ring, f_hit + 13, (max_s * 1.1, max_s * 1.1, 0.01), visible=False)
+
+    # 13. UNLIMITED HOLLOW PURPLE SUPERNOVA (frames 410-480)
+    ult_blue = _make_sphere("VFX_Ult_Blue", 0.48, mat_cyan, vfx_col)
+    ult_blue_a = _make_sphere("VFX_Ult_BlueAura", 0.85, mat_cyan_soft, vfx_col)
+    for orb in (ult_blue, ult_blue_a):
+        _key_vis_and_scale(orb, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(orb, 409, (0.01, 0.01, 0.01), visible=False)
+        _key_loc_rot(orb, 412, loc=(0.0, 0.5, 4.3))
+        _key_vis_and_scale(orb, 416, (1.1, 1.1, 1.1), visible=True)
+        _key_loc_rot(orb, 438, loc=(0.0, 0.5, 3.65))
+        _key_vis_and_scale(orb, 438, (1.4, 1.4, 1.4), visible=True)
+        _key_vis_and_scale(orb, 440, (0.01, 0.01, 0.01), visible=False)
+
+    ult_red = _make_sphere("VFX_Ult_Red", 0.42, mat_red, vfx_col)
+    ult_red_a = _make_sphere("VFX_Ult_RedAura", 0.78, mat_red_soft, vfx_col)
+    for orb in (ult_red, ult_red_a):
+        _key_vis_and_scale(orb, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(orb, 421, (0.01, 0.01, 0.01), visible=False)
+        _key_loc_rot(orb, 422, loc=(0.0, -3.5, 2.2))
+        _key_vis_and_scale(orb, 425, (1.0, 1.0, 1.0), visible=True)
+        _key_loc_rot(orb, 438, loc=(0.0, 0.5, 3.65))
+        _key_vis_and_scale(orb, 438, (1.35, 1.35, 1.35), visible=True)
+        _key_vis_and_scale(orb, 440, (0.01, 0.01, 0.01), visible=False)
+
+    ult_p_core = _make_sphere("VFX_Ult_PurpleCore", 0.65, mat_purple_core, vfx_col)
+    ult_p_mid = _make_sphere("VFX_Ult_PurpleMid", 1.0, mat_purple_aura, vfx_col)
+    ult_p_ring1 = _make_torus_ring("VFX_Ult_PurpleRing1", 1.25, 0.06, mat_purple, vfx_col)
+    ult_p_ring2 = _make_torus_ring("VFX_Ult_PurpleRing2", 1.45, 0.05, mat_cyan, vfx_col)
+    for obj in (ult_p_core, ult_p_mid, ult_p_ring1, ult_p_ring2):
+        _key_vis_and_scale(obj, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(obj, 438, (0.01, 0.01, 0.01), visible=False)
+        _key_loc_rot(obj, 439, loc=(0.0, 0.5, 3.6), rot=(0.3, 0.4, 0.0))
+        _key_vis_and_scale(obj, 440, (1.2, 1.2, 1.2), visible=True)
+        _key_loc_rot(obj, 460, loc=(0.0, 0.5, 3.2), rot=(1.8, 3.2, 2.4))
+        _key_vis_and_scale(obj, 460, (4.8, 4.8, 4.8), visible=True)
+        _key_loc_rot(obj, 480, loc=(0.0, 0.5, 2.6), rot=(3.4, 5.8, 4.6))
+        _key_vis_and_scale(obj, 480, (9.0, 9.0, 9.0), visible=True)
+
+    for idx in range(10):
+        ang_z = (idx / 10.0) * math.tau
+        ang_x = ((idx % 3) - 1) * 0.75
+        bolt = _make_lightning_bolt(f"VFX_UltLightning_{idx}", 5.5, mat_purple if idx % 2 == 0 else mat_purple_core, vfx_col, seed=300 + idx)
+        _key_loc_rot(bolt, 1, loc=(0.0, 0.5, 3.6), rot=(ang_x, 0.0, ang_z))
+        _key_vis_and_scale(bolt, 1, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(bolt, 438, (0.01, 0.01, 0.01), visible=False)
+        _key_vis_and_scale(bolt, 441, (1.2, 1.2, 1.2), visible=True)
+        _key_loc_rot(bolt, 462, loc=(0.0, 0.5, 3.4), rot=(ang_x + 0.4, 0.3, ang_z + 0.6))
+        _key_vis_and_scale(bolt, 480, (2.2, 2.2, 2.2), visible=True)
 
     return vfx_col

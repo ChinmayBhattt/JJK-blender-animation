@@ -10,6 +10,7 @@ BONE_ORDER = [
     "chest",
     "neck",
     "head",
+    "wheel",
     "shoulder.L",
     "upper_arm.L",
     "forearm.L",
@@ -130,9 +131,10 @@ def merge_pose(base, updates):
     return d
 
 
-def animate_fight(gojo, sukuna):
+def animate_fight(gojo, sukuna, mahoraga=None):
     # Clear old animation data
-    for obj in (gojo, sukuna):
+    objs = [gojo, sukuna] + ([mahoraga] if mahoraga else [])
+    for obj in objs:
         obj.animation_data_clear()
 
     # =========================================================================
@@ -271,6 +273,39 @@ def animate_fight(gojo, sukuna):
     pose_rig(gojo, 214, (0.0, -2.5, 0.0), 0.0, pelvis_dz=0.0, dirs=g_purple_fire)
     pose_rig(gojo, 240, (0.0, -2.6, 0.0), 0.0, pelvis_dz=-0.02, dirs=g_purple_fire)
 
+    # --- PART 2 GOJO (Frames 241 - 480) ---
+    pose_rig(gojo, 286, (0.0, -2.5, 0.0), 0.0, pelvis_dz=-0.04, dirs=g_ready, twists={"chest": -10})
+    # Sidestep & block Mahoraga's Sword of Extermination cleave (frames 304-316)
+    g_guard_up = merge_pose(base_stance(leaning=0.18, crouch=0.2), {
+        "upper_arm.L": (-0.35, 0.70, 0.55),
+        "forearm.L": (0.25, 0.50, 0.85),
+        "upper_arm.R": (0.35, 0.65, 0.45),
+        "forearm.R": (-0.25, 0.50, 0.80),
+    })
+    pose_rig(gojo, 306, (-0.55, -2.6, 0.0), 0.15, pelvis_dz=-0.10, dirs=g_guard_up, twists={"chest": 18})
+    # Dodge Sukuna flank slashes & backflip to center-back (324-340)
+    pose_rig(gojo, 326, (-0.95, -2.9, 0.35), 0.25, pelvis_dz=-0.05, dirs=g_dash)
+    pose_rig(gojo, 340, (0.0, -2.8, 0.0), 0.0, pelvis_dz=-0.04, dirs=g_blue, twists={"chest": 20})
+    # Fire Reversal Red point-blank (342-354)
+    pose_rig(gojo, 351, (0.0, -2.6, 0.0), 0.0, pelvis_dz=-0.05, dirs=g_blue, twists={"chest": 28})
+    # Knocked sliding back by Adapted Mahoraga slam (386-404)
+    g_recoil = merge_pose(base_stance(leaning=-0.35), {
+        "upper_arm.L": (-0.55, 0.45, 0.45),
+        "upper_arm.R": (0.55, 0.45, 0.45),
+    })
+    pose_rig(gojo, 386, (0.0, -2.7, 0.05), 0.0, pelvis_dz=-0.06, dirs=g_guard_up)
+    pose_rig(gojo, 404, (0.0, -4.4, 0.0), 0.0, pelvis_dz=-0.10, dirs=g_recoil)
+    # Float up & cast Unlimited Hollow Purple (412-480)
+    g_ult_cast = merge_pose(base_stance(leaning=-0.10), {
+        "upper_arm.L": (-0.30, 0.35, 0.88),
+        "forearm.L": (-0.15, 0.25, 0.95),
+        "upper_arm.R": (0.30, 0.35, 0.88),
+        "forearm.R": (0.15, 0.25, 0.95),
+    })
+    pose_rig(gojo, 415, (0.0, -4.2, 0.45), 0.0, pelvis_dz=0.0, dirs=g_ult_cast)
+    pose_rig(gojo, 438, (0.0, -4.2, 0.55), 0.0, pelvis_dz=0.0, dirs=g_purple_fire)
+    pose_rig(gojo, 480, (0.0, -4.4, 0.45), 0.0, pelvis_dz=0.0, dirs=g_purple_fire)
+
     # =========================================================================
     # SUKUNA CHOREOGRAPHY (Frames 1 - 240, facing -Y => rot_z = pi)
     # =========================================================================
@@ -380,6 +415,83 @@ def animate_fight(gojo, sukuna):
     pose_rig(sukuna, 224, (0.0, 3.8, 0.0), math.pi, pelvis_dz=-0.18, dirs=s_brace)
     pose_rig(sukuna, 240, (0.0, 4.3, 0.05), math.pi, pelvis_dz=-0.20, dirs=s_hit)
 
+    # --- PART 2 SUKUNA (Frames 241 - 480): Ten Shadows Summon & 2v1 Flank ---
+    s_summon = merge_pose(base_stance(leaning=0.10, crouch=0.20), {
+        "upper_arm.L": (-0.25, 0.72, -0.15),
+        "forearm.L": (0.45, 0.72, 0.25),
+        "upper_arm.R": (0.25, 0.72, -0.15),
+        "forearm.R": (-0.45, 0.72, 0.25),
+    })
+    pose_rig(sukuna, 246, (0.0, 4.2, 0.0), math.pi, pelvis_dz=-0.08, dirs=s_summon)
+    pose_rig(sukuna, 260, (0.0, 4.2, 0.0), math.pi, pelvis_dz=-0.10, dirs=s_summon)
+    pose_rig(sukuna, 286, (0.0, 4.2, 0.0), math.pi, pelvis_dz=-0.04, dirs=s_ready)
+    # 2v1 flank dash behind/beside Gojo (316-338)
+    pose_rig(sukuna, 316, (1.4, -0.4, 0.0), math.pi + 0.35, pelvis_dz=-0.10, dirs=s_dash)
+    pose_rig(sukuna, 325, (1.3, -1.7, 0.0), math.pi + 0.75, pelvis_dz=-0.06, dirs=s_slash, twists={"chest": 25})
+    pose_rig(sukuna, 342, (1.7, 1.0, 0.0), math.pi - 0.15, pelvis_dz=-0.04, dirs=s_ready)
+    pose_rig(sukuna, 405, (1.7, 1.0, 0.0), math.pi - 0.15, pelvis_dz=-0.04, dirs=s_ready)
+    # Brace as Unlimited Hollow Purple detonates overhead (438-480)
+    pose_rig(sukuna, 439, (1.7, 1.2, 0.0), math.pi, pelvis_dz=-0.12, dirs=s_brace)
+    pose_rig(sukuna, 480, (2.2, 2.5, 0.10), math.pi, pelvis_dz=-0.18, dirs=s_hit)
+
+    # =========================================================================
+    # MAHORAGA CHOREOGRAPHY (Frames 1 - 480)
+    # =========================================================================
+    if mahoraga is not None:
+        m_rise = merge_pose(base_stance(leaning=-0.08), {
+            "wheel": (0.0, 0.0, 1.0),
+            "upper_arm.L": (-0.65, 0.25, -0.35),
+            "forearm.L": (-0.35, 0.55, 0.35),
+            "upper_arm.R": (0.65, 0.25, -0.35),
+            "forearm.R": (0.35, 0.55, 0.35),
+        })
+        # Stay hidden below street during Part 1 (frames 1-254)
+        mahoraga.hide_render = True
+        mahoraga.keyframe_insert(data_path="hide_render", frame=1)
+        pose_rig(mahoraga, 1, (0.0, 2.2, -3.8), math.pi, pelvis_dz=0.0, dirs=m_rise)
+        pose_rig(mahoraga, 254, (0.0, 2.2, -3.8), math.pi, pelvis_dz=0.0, dirs=m_rise)
+
+        mahoraga.hide_render = False
+        mahoraga.keyframe_insert(data_path="hide_render", frame=255)
+        # Rise out of Ten Shadows pool (255-282)
+        pose_rig(mahoraga, 266, (0.0, 2.2, -1.2), math.pi, pelvis_dz=-0.10, dirs=m_rise)
+        pose_rig(mahoraga, 280, (0.0, 2.2, 0.0), math.pi, pelvis_dz=-0.12, dirs=m_rise)
+
+        # Charge forward & swing Sword of Extermination (292-315)
+        m_windup = merge_pose(base_stance(leaning=0.22, crouch=0.2), {
+            "wheel": (0.0, 0.0, 1.0),
+            "upper_arm.R": (0.35, 0.45, 0.85),
+            "forearm.R": (0.15, 0.70, 0.65),
+            "upper_arm.L": (-0.55, 0.35, -0.45),
+        })
+        m_cleave = merge_pose(base_stance(leaning=0.45, crouch=0.25), {
+            "wheel": (0.0, 0.0, 1.0),
+            "upper_arm.R": (0.10, 0.92, -0.35),
+            "forearm.R": (0.0, 0.95, -0.35),
+            "upper_arm.L": (-0.55, -0.25, -0.60),
+        })
+        pose_rig(mahoraga, 296, (0.0, 0.2, 0.0), math.pi, pelvis_dz=-0.08, dirs=m_windup, twists={"chest": -28})
+        pose_rig(mahoraga, 308, (0.0, -0.8, 0.0), math.pi, pelvis_dz=-0.10, dirs=m_cleave, twists={"chest": 32})
+        pose_rig(mahoraga, 336, (0.0, -0.6, 0.0), math.pi, pelvis_dz=-0.08, dirs=m_windup)
+
+        # Hit by Gojo Reversal Red (351) -> Recoil & ADAPTATION WHEEL TURN (358-370)
+        m_hit = merge_pose(base_stance(leaning=-0.32), {
+            "wheel": (0.0, 0.0, 1.0),
+            "upper_arm.L": (-0.65, 0.40, 0.35),
+            "upper_arm.R": (0.65, 0.40, 0.35),
+        })
+        pose_rig(mahoraga, 353, (0.0, 0.4, 0.0), math.pi, pelvis_dz=-0.05, dirs=m_hit, twists={"wheel": 0.0})
+        pose_rig(mahoraga, 368, (0.0, 0.4, 0.0), math.pi, pelvis_dz=-0.04, dirs=m_rise, twists={"wheel": 45.0})
+
+        # Adapted Heavy Slam sending Gojo back (378-396)
+        pose_rig(mahoraga, 380, (0.0, -0.9, 0.0), math.pi, pelvis_dz=-0.08, dirs=m_windup, twists={"chest": -30, "wheel": 45.0})
+        pose_rig(mahoraga, 388, (0.0, -1.6, 0.0), math.pi, pelvis_dz=-0.12, dirs=m_cleave, twists={"chest": 35, "wheel": 45.0})
+        pose_rig(mahoraga, 410, (0.0, -1.2, 0.0), math.pi, pelvis_dz=-0.06, dirs=m_rise, twists={"wheel": 90.0})
+
+        # Look up & brace against Unlimited Hollow Purple (438-480)
+        pose_rig(mahoraga, 439, (0.0, -1.0, 0.0), math.pi, pelvis_dz=-0.10, dirs=m_hit, twists={"wheel": 90.0})
+        pose_rig(mahoraga, 480, (0.0, 0.2, 0.2), math.pi, pelvis_dz=-0.15, dirs=m_hit, twists={"wheel": 135.0})
+
     # =========================================================================
     # CINEMATIC CAMERA RIG (Cuts + Tracking + Shake)
     # =========================================================================
@@ -460,8 +572,45 @@ def animate_fight(gojo, sukuna):
     cam_key(230, (-4.9, 0.6, 2.25), (0.0, 2.2, 1.35), 23.0)
     cam_key(240, (-5.2, 2.2, 2.40), (0.0, 3.2, 1.35), 21.0)
 
+    # --- PART 2 CAMERA CUTS (Frames 241 - 480) ---
+    # Shot 10 (241-258): Sukuna Ten Shadows hand-sign close-up
+    cam_key(241, (0.85, 2.6, 1.55), (0.0, 4.2, 1.45), 42.0)
+    cam_key(258, (0.95, 2.3, 1.40), (0.0, 3.6, 1.35), 38.0)
+
+    # Shot 11 (259-285): Low heroic upward tilt as Mahoraga rises!
+    cam_key(259, (-2.6, -1.2, 0.75), (0.0, 2.2, 1.65), 24.0)
+    cam_key(282, (-2.8, -1.6, 0.85), (0.0, 2.2, 2.15), 23.0)
+
+    # Shot 12 (286-316): Mahoraga charges & swings Sword of Extermination at Gojo
+    cam_key(286, (3.6, -1.4, 1.55), (-0.2, -1.8, 1.65), 26.0)
+    cam_key(312, (3.2, -2.4, 1.40), (-0.3, -2.0, 1.55), 25.0)
+
+    # Shot 13 (317-340): 2v1 Flanking angle (Sukuna + Mahoraga pressing Gojo)
+    cam_key(317, (-3.4, -3.8, 1.85), (0.1, -1.8, 1.45), 24.0)
+    cam_key(340, (-3.0, -4.2, 1.75), (0.0, -1.8, 1.45), 25.0)
+
+    # Shot 14 (341-374): Gojo Reversal Red vs Mahoraga -> Golden Wheel Adaptation Close-up!
+    cam_key(341, (3.4, -1.8, 1.65), (0.0, -1.0, 1.55), 26.0)
+    cam_key(356, (2.6, -0.8, 2.45), (0.0, 0.4, 2.85), 34.0)
+    cam_key(374, (2.2, -0.6, 2.55), (0.0, 0.4, 2.95), 36.0)
+
+    # Shot 15 (375-405): Adapted Mahoraga heavy slam & Gojo flying back
+    cam_key(375, (-3.8, -2.8, 1.45), (0.0, -2.0, 1.40), 24.0)
+    cam_key(405, (-4.2, -4.8, 1.50), (0.0, -3.2, 1.35), 24.0)
+
+    # Shot 16 (406-438): Gojo floating & launching Red into Blue overhead
+    cam_key(406, (2.8, -5.8, 1.35), (0.0, -3.0, 2.25), 26.0)
+    cam_key(438, (4.8, -2.6, 2.15), (0.0, 0.5, 3.35), 22.0)
+
+    # Shot 17 (439-480): UNLIMITED HOLLOW PURPLE SUPERNOVA wide-street climax + shake!
+    cam_key(439, (-6.2, -5.8, 2.20), (0.0, 0.5, 2.60), 20.0)
+    cam_key(444, (-6.5, -6.0, 2.55), (0.0, 0.5, 2.40), 19.0)
+    cam_key(450, (-6.1, -6.2, 2.05), (0.0, 0.5, 2.75), 19.0)
+    cam_key(465, (-6.8, -6.6, 2.45), (0.0, 0.5, 2.55), 18.0)
+    cam_key(480, (-7.4, -7.2, 2.65), (0.0, 0.5, 2.45), 18.0)
+
     # Make instant anime shot cuts crisp!
-    cut_boundaries = [16, 28, 58, 90, 126, 158, 174, 198, 216]
+    cut_boundaries = [16, 28, 58, 90, 126, 158, 174, 198, 216, 240, 258, 285, 316, 340, 374, 405, 438]
     set_constant_at_frames(cam_obj, cut_boundaries)
     set_constant_at_frames(target, cut_boundaries)
     set_constant_at_frames(cam_data, cut_boundaries)
