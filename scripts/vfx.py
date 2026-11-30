@@ -1,3 +1,4 @@
+
 """Cursed Energy VFX: Six Eyes aura, Infinity barrier, Lapse Blue, Reversal Red, Hollow Purple, Dismantle slashes, Black Flash & shockwaves."""
 import math
 import random

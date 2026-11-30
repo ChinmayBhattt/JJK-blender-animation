@@ -414,12 +414,12 @@ def animate_fight(gojo, sukuna):
         cam_data.keyframe_insert(data_path="lens", frame=frame)
 
     # Shot 1 (1-16): Sukuna portrait close-up (Image 1 vibe!)
-    cam_key(1, (0.15, 0.95, 1.62), (0.0, 2.5, 1.66), 55.0)
-    cam_key(16, (0.08, 1.15, 1.65), (0.0, 2.5, 1.68), 55.0)
+    cam_key(1, (0.04, 1.25, 1.66), (0.0, 2.5, 1.65), 62.0)
+    cam_key(16, (0.02, 1.38, 1.66), (0.0, 2.5, 1.66), 62.0)
 
-    # Shot 2 (17-28): Gojo portrait close-up (Image 2 vibe!)
-    cam_key(17, (-0.35, -1.05, 1.72), (0.0, -2.5, 1.72), 52.0)
-    cam_key(28, (-0.22, -1.25, 1.74), (0.0, -2.4, 1.73), 52.0)
+    # Shot 2 (17-28): Gojo three-quarter grin close-up (Image 2 vibe!)
+    cam_key(17, (-0.42, -1.35, 1.70), (0.0, -2.5, 1.67), 56.0)
+    cam_key(28, (-0.36, -1.45, 1.71), (0.0, -2.4, 1.67), 56.0)
 
     # Shot 3 (29-58): Low street dash & taijutsu clash
     cam_key(29, (3.2, -0.4, 0.95), (0.0, 0.0, 1.15), 30.0)

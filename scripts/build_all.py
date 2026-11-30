@@ -27,6 +27,10 @@ def main():
     fight_anim.animate_fight(gojo, sukuna)
 
     blend_path = "/Users/chinmaybhatt/blend/gojo_vs_sukuna.blend"
+    try:
+        bpy.ops.file.pack_all()
+    except Exception:
+        pass
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     print(f"Saved {blend_path} | frames {bpy.context.scene.frame_start}-{bpy.context.scene.frame_end} @ {bpy.context.scene.render.fps} fps")
 
