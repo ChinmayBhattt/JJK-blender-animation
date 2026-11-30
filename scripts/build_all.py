@@ -22,9 +22,9 @@ def main():
     env_shinjuku.clear_scene()
     env_shinjuku.setup_render_and_world(bpy.context.scene)
     env_shinjuku.build_shinjuku_street()
-    gojo, sukuna, mahoraga = characters.build_characters()
+    gojo, sukuna, mahoraga, agito, props = characters.build_characters()
     vfx.build_vfx()
-    fight_anim.animate_fight(gojo, sukuna, mahoraga)
+    fight_anim.animate_fight(gojo, sukuna, mahoraga, agito, props)
 
     mix_wav = "/Users/chinmaybhatt/blend/audio/fight_mix.wav"
     if os.path.exists(mix_wav):

@@ -592,6 +592,193 @@ def build_mahoraga(col):
     return arm_obj
 
 
+def build_agito(col):
+    """Build Merged Beast Agito (~2.45m winged, horned, serpent-tailed Ten Shadows chimera)."""
+    s = 1.32
+    arm_obj = _build_armature("Agito_Rig", s, col)
+
+    mat_fur = make_toon_material("Agito_Fur", (0.20, 0.17, 0.24), (0.07, 0.05, 0.10), rim_color=(0.75, 0.85, 1.0), rim_strength=0.25)
+    mat_chest = make_toon_material("Agito_Chest", (0.82, 0.78, 0.72), (0.48, 0.44, 0.40), rim_strength=0.14)
+    mat_wing = make_toon_material("Agito_Wing", (0.28, 0.24, 0.34), (0.10, 0.08, 0.14), rim_color=(0.65, 0.85, 1.0), rim_strength=0.22)
+    mat_horn = make_toon_material("Agito_Horn", (0.88, 0.84, 0.74), (0.52, 0.48, 0.40), rim_strength=0.15)
+    mat_eye = make_toon_material("Agito_Eye", (1.0, 0.82, 0.18), (0.95, 0.65, 0.10), rim_strength=0.0)
+    mat_dark = make_toon_material("Agito_Dark", (0.06, 0.05, 0.08), (0.02, 0.02, 0.03), rim_strength=0.05)
+
+    # Fierce Chimera Mask Head + Curved Horns + Glowing Amber Eyes
+    _create_bmesh_obj("Agito_Neck", _bm_tapered_limb((0, -0.01 * s, 1.46 * s), (0, 0.01 * s, 1.62 * s), 0.075 * s, 0.062 * s, 12, 3), mat_fur, arm_obj, "neck", col)
+    _create_bmesh_obj("Agito_Head", _bm_ellipsoid((0, 0.01 * s, 1.71 * s), (0.098 * s, 0.122 * s, 0.120 * s), 16, 12), mat_fur, arm_obj, "head", col)
+    _create_bmesh_obj("Agito_Mask", _bm_ellipsoid((0, 0.085 * s, 1.71 * s), (0.076 * s, 0.052 * s, 0.078 * s), 14, 10), mat_chest, arm_obj, "head", col)
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        _create_bmesh_obj(f"Agito_Eye_{side}", _bm_ellipsoid((sx * 0.042 * s, 0.125 * s, 1.725 * s), (0.018 * s, 0.012 * s, 0.014 * s), 10, 8), mat_eye, arm_obj, "head", col, outline=False)
+        bm_horn = _bm_hair_lock([
+            Vector((sx * 0.05, 0.04, 1.77)) * s,
+            Vector((sx * 0.12, -0.02, 1.86)) * s,
+            Vector((sx * 0.16, -0.10, 1.96)) * s,
+        ], [0.024 * s, 0.016 * s], thickness_ratio=0.7)
+        _create_bmesh_obj(f"Agito_Horn_{side}", bm_horn, mat_horn, arm_obj, "head", col)
+
+    # Muscular Torso + Large Feathered Nue Wings + Serpent Tail
+    _create_bmesh_obj("Agito_Pelvis", _bm_ellipsoid((0, 0, 0.96 * s), (0.165 * s, 0.125 * s, 0.115 * s), 14, 10), mat_fur, arm_obj, "pelvis", col)
+    _create_bmesh_obj("Agito_Waist", _bm_tapered_limb((0, 0, 1.01 * s), (0, 0, 1.29 * s), 0.140 * s, 0.175 * s, 14, 4), mat_fur, arm_obj, "spine", col)
+    _create_bmesh_obj("Agito_Chest", _bm_ellipsoid((0, 0.012 * s, 1.39 * s), (0.220 * s, 0.145 * s, 0.140 * s), 16, 12), mat_chest, arm_obj, "chest", col)
+
+    # Nue Feathered Wings attached to chest
+    wing_bms = []
+    for sx in (-1.0, 1.0):
+        for w_idx, (dy_off, dz_off, span, width) in enumerate([
+            (-0.14, 1.56, 0.95, 0.12),
+            (-0.18, 1.44, 0.85, 0.10),
+            (-0.16, 1.32, 0.65, 0.09),
+        ]):
+            wing_bms.append(_bm_hair_lock([
+                Vector((sx * 0.12, -0.06, 1.44)) * s,
+                Vector((sx * (0.45 * span), dy_off, dz_off)) * s,
+                Vector((sx * (0.95 * span), dy_off - 0.15, dz_off + 0.10 - w_idx * 0.08)) * s,
+                Vector((sx * (1.20 * span), dy_off - 0.28, dz_off + 0.05 - w_idx * 0.12)) * s,
+            ], [width * s, width * 0.85 * s, width * 0.45 * s], thickness_ratio=0.25))
+    _create_bmesh_obj("Agito_Wings", _merge_bmeshes(wing_bms), mat_wing, arm_obj, "chest", col)
+
+    # Great Serpent Tail attached to pelvis
+    bm_tail = _bm_hair_lock([
+        Vector((0, -0.10, 0.96)) * s,
+        Vector((0.15, -0.45, 0.88)) * s,
+        Vector((-0.12, -0.82, 1.05)) * s,
+        Vector((0.08, -1.15, 1.32)) * s,
+    ], [0.075 * s, 0.055 * s, 0.030 * s], thickness_ratio=0.85)
+    _create_bmesh_obj("Agito_SerpentTail", bm_tail, mat_fur, arm_obj, "pelvis", col)
+
+    # Clawed Arms & Legs
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        ua0 = Vector((sx * 0.18 * s, 0, 1.43 * s))
+        ua1 = Vector((sx * 0.34 * s, 0.02 * s, 1.21 * s))
+        fa1 = Vector((sx * 0.42 * s, 0.12 * s, 0.99 * s))
+        _create_bmesh_obj(f"Agito_UpperArm_{side}", _bm_tapered_limb(ua0, ua1, 0.068 * s, 0.055 * s, 12, 4), mat_fur, arm_obj, f"upper_arm.{side}", col)
+        _create_bmesh_obj(f"Agito_Forearm_{side}", _bm_tapered_limb(ua1, fa1, 0.056 * s, 0.042 * s, 12, 4), mat_fur, arm_obj, f"forearm.{side}", col)
+        _create_bmesh_obj(f"Agito_Claw_{side}", _bm_ellipsoid((sx * 0.43 * s, 0.14 * s, 0.93 * s), (0.042 * s, 0.052 * s, 0.068 * s), 10, 8), mat_dark, arm_obj, f"hand.{side}", col)
+
+        _create_bmesh_obj(f"Agito_Thigh_{side}", _bm_tapered_limb((sx * 0.11 * s, 0, 0.94 * s), (sx * 0.12 * s, 0.01 * s, 0.50 * s), 0.105 * s, 0.090 * s, 12, 4), mat_fur, arm_obj, f"thigh.{side}", col)
+        _create_bmesh_obj(f"Agito_Shin_{side}", _bm_tapered_limb((sx * 0.12 * s, 0.01 * s, 0.50 * s), (sx * 0.12 * s, -0.02 * s, 0.10 * s), 0.088 * s, 0.060 * s, 12, 4), mat_fur, arm_obj, f"shin.{side}", col)
+        _create_bmesh_obj(f"Agito_Foot_{side}", _bm_ellipsoid((sx * 0.12 * s, 0.06 * s, 0.045 * s), (0.054 * s, 0.135 * s, 0.044 * s), 10, 8), mat_dark, arm_obj, f"foot.{side}", col)
+
+    return arm_obj
+
+
+def build_fight_props(col):
+    """Build detachable props: Gojo's severed right arm, Mahoraga's fallen wheel, and Kit-Kat bisected Gojo halves."""
+    s = 1.03
+    mat_shirt = bpy.data.materials.get("Gojo_Shirt") or make_toon_material("Gojo_Shirt_P", (0.14, 0.15, 0.18), (0.04, 0.045, 0.06))
+    mat_skin = bpy.data.materials.get("Gojo_Skin") or make_toon_material("Gojo_Skin_P", (0.97, 0.83, 0.71), (0.78, 0.60, 0.50))
+    mat_pants = bpy.data.materials.get("Gojo_Pants") or make_toon_material("Gojo_Pants_P", (0.11, 0.12, 0.14), (0.03, 0.035, 0.045))
+    mat_shoe = bpy.data.materials.get("Gojo_Shoe") or make_toon_material("Gojo_Shoe_P", (0.07, 0.07, 0.08), (0.02, 0.02, 0.03))
+    mat_dark = bpy.data.materials.get("Gojo_Ink") or make_toon_material("Gojo_Ink_P", (0.05, 0.05, 0.06), (0.02, 0.02, 0.03))
+    mat_face = bpy.data.materials.get("Gojo_Face")
+    mat_hair = bpy.data.materials.get("Gojo_Hair")
+    mat_gold = bpy.data.materials.get("Maho_WheelGold") or make_toon_material("Maho_Gold_P", (0.95, 0.76, 0.24), (0.60, 0.42, 0.10))
+
+    def _make_static(name, bm, mat, outline=True, outline_t=0.005):
+        mesh = bpy.data.meshes.new(name + "_mesh")
+        bm.normal_update()
+        bm.to_mesh(mesh)
+        bm.free()
+        for p in mesh.polygons:
+            p.use_smooth = True
+        obj = bpy.data.objects.new(name, mesh)
+        obj.data.materials.append(mat)
+        link_to_collection(obj, col)
+        if outline:
+            add_toon_outline(obj, thickness=outline_t)
+        return obj
+
+    # 1. Gojo Severed Right Arm prop (origin at forearm base)
+    sev_fa = _make_static("Gojo_SeveredArm", _bm_tapered_limb((0, 0, 0), (0, 0.22 * s, 0), 0.048 * s, 0.036 * s, 14, 4), mat_shirt)
+    sev_hand = _make_static("Gojo_SeveredHand", _bm_ellipsoid((0, 0.27 * s, 0), (0.034 * s, 0.058 * s, 0.042 * s), 12, 8), mat_skin)
+    sev_hand.parent = sev_fa
+
+    # 2. Mahoraga Fallen Wheel prop (after Mahoraga is destroyed by Hollow Purple!)
+    sm = 1.52
+    r_wheel = 0.28 * sm
+    wheel_parts = []
+    segs = 24
+    ring_verts = []
+    for i in range(segs):
+        ang = (i / segs) * math.tau
+        rad_dir = Vector((math.cos(ang), math.sin(ang), 0))
+        c = rad_dir * r_wheel
+        sub_r = []
+        for j in range(8):
+            phi = (j / 8.0) * math.tau
+            sub_r.append(c + (rad_dir * math.cos(phi) + Vector((0, 0, 1)) * math.sin(phi)) * (0.022 * sm))
+        ring_verts.append(sub_r)
+    bm_ring = bmesh.new()
+    v_grid = [[bm_ring.verts.new(pt) for pt in r] for r in ring_verts]
+    for i in range(segs):
+        inext = (i + 1) % segs
+        for j in range(8):
+            jn = (j + 1) % 8
+            bm_ring.faces.new((v_grid[i][j], v_grid[inext][j], v_grid[inext][jn], v_grid[i][jn]))
+    wheel_parts.append(bm_ring)
+    wheel_parts.append(_bm_ellipsoid((0, 0, 0), (0.055 * sm, 0.055 * sm, 0.024 * sm), 14, 8))
+    for i in range(8):
+        ang = (i / 8.0) * math.tau
+        dx, dy = math.cos(ang), math.sin(ang)
+        p_out = (dx * (r_wheel + 0.09 * sm), dy * (r_wheel + 0.09 * sm), 0)
+        wheel_parts.append(_bm_tapered_limb((dx * 0.04 * sm, dy * 0.04 * sm, 0), p_out, 0.015 * sm, 0.013 * sm, 8, 2, bulge_amt=0.0))
+        wheel_parts.append(_bm_ellipsoid(p_out, (0.030 * sm, 0.030 * sm, 0.030 * sm), 10, 8))
+    fallen_wheel = _make_static("Maho_FallenWheel", _merge_bmeshes(wheel_parts), mat_gold)
+
+    # 3. Gojo Kit-Kat Bisected Halves (Lower standing legs + Upper falling torso/head)
+    lower_root = bpy.data.objects.new("Gojo_KitKat_Lower", None)
+    link_to_collection(lower_root, col)
+    pelvis_m = _make_static("Gojo_KK_Pelvis", _bm_ellipsoid((0, 0, 0.96 * s), (0.172 * s, 0.122 * s, 0.11 * s), 16, 10), mat_pants)
+    sash_m = _make_static("Gojo_KK_Sash", _bm_ellipsoid((0, 0, 1.01 * s), (0.176 * s, 0.128 * s, 0.032 * s), 16, 8), mat_dark)
+    waist_bot = _make_static("Gojo_KK_WaistBot", _bm_tapered_limb((0, 0, 1.01 * s), (0, 0, 1.13 * s), 0.145 * s, 0.155 * s, 16, 3), mat_shirt)
+    for o in (pelvis_m, sash_m, waist_bot):
+        o.parent = lower_root
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        th = _make_static(f"Gojo_KK_Thigh_{side}", _bm_tapered_limb((sx * 0.10 * s, 0, 0.94 * s), (sx * 0.11 * s, 0.01 * s, 0.50 * s), 0.095 * s, 0.088 * s, 14, 4), mat_pants)
+        sh = _make_static(f"Gojo_KK_Shin_{side}", _bm_tapered_limb((sx * 0.11 * s, 0.01 * s, 0.50 * s), (sx * 0.11 * s, -0.02 * s, 0.10 * s), 0.086 * s, 0.066 * s, 14, 4), mat_pants)
+        ft = _make_static(f"Gojo_KK_Foot_{side}", _bm_ellipsoid((sx * 0.11 * s, 0.06 * s, 0.045 * s), (0.052 * s, 0.132 * s, 0.044 * s), 12, 8), mat_shoe)
+        for o in (th, sh, ft):
+            o.parent = lower_root
+
+    # Upper Kit-Kat torso + arms + head (origin shifted to waist cut z=1.14*s so it tips cleanly!)
+    upper_root = bpy.data.objects.new("Gojo_KitKat_Upper", None)
+    link_to_collection(upper_root, col)
+    z0 = 1.14 * s
+    u_parts = [
+        ("Gojo_KK_ChestTop", _bm_tapered_limb((0, 0, 0.0), (0, 0, 1.32 * s - z0), 0.155 * s, 0.175 * s, 16, 3), mat_shirt),
+        ("Gojo_KK_Chest", _bm_ellipsoid((0, 0.008 * s, 1.39 * s - z0), (0.215 * s, 0.132 * s, 0.135 * s), 18, 12), mat_shirt),
+        ("Gojo_KK_Neck", _bm_tapered_limb((0, -0.022 * s, 1.47 * s - z0), (0, -0.018 * s, 1.625 * s - z0), 0.062 * s, 0.054 * s, 14, 4), mat_skin),
+    ]
+    for pname, bm, pmat in u_parts:
+        po = _make_static(pname, bm, pmat)
+        po.parent = upper_root
+    # Copy sculpted head & hair meshes onto upper_root shifted down by z0
+    for src_name, dst_name in (("Gojo_Head", "Gojo_KK_Head"), ("Gojo_Hair", "Gojo_KK_Hair")):
+        src = bpy.data.objects.get(src_name)
+        if src:
+            dup_mesh = src.data.copy()
+            for v in dup_mesh.vertices:
+                v.co.z -= z0
+            dup_obj = bpy.data.objects.new(dst_name, dup_mesh)
+            link_to_collection(dup_obj, col)
+            add_toon_outline(dup_obj, thickness=0.0045)
+            dup_obj.parent = upper_root
+    for side, sx in (("L", -1.0), ("R", 1.0)):
+        ua = _make_static(f"Gojo_KK_UA_{side}", _bm_tapered_limb((sx * 0.165 * s, 0, 1.43 * s - z0), (sx * 0.34 * s, 0.05 * s, 1.21 * s - z0), 0.062 * s, 0.050 * s, 12, 3), mat_shirt)
+        fa = _make_static(f"Gojo_KK_FA_{side}", _bm_tapered_limb((sx * 0.34 * s, 0.05 * s, 1.21 * s - z0), (sx * 0.42 * s, 0.18 * s, 1.05 * s - z0), 0.048 * s, 0.036 * s, 12, 3), mat_shirt)
+        hd = _make_static(f"Gojo_KK_HD_{side}", _bm_ellipsoid((sx * 0.43 * s, 0.21 * s, 1.02 * s - z0), (0.034 * s, 0.042 * s, 0.058 * s), 10, 8), mat_skin)
+        for o in (ua, fa, hd):
+            o.parent = upper_root
+
+    return {
+        "severed_arm": sev_fa,
+        "fallen_wheel": fallen_wheel,
+        "kk_lower": lower_root,
+        "kk_upper": upper_root,
+    }
+
+
 def build_characters():
     char_col = get_or_create_collection("Characters")
     for obj in list(char_col.objects):
@@ -600,17 +787,21 @@ def build_characters():
     gojo = build_gojo(char_col)
     sukuna = build_sukuna(char_col)
     mahoraga = build_mahoraga(char_col)
+    agito = build_agito(char_col)
+    props = build_fight_props(char_col)
 
     gojo.location = (0.0, -2.5, 0.0)
     gojo.rotation_euler = (0.0, 0.0, 0.0)
     sukuna.location = (0.0, 2.5, 0.0)
     sukuna.rotation_euler = (0.0, 0.0, math.pi)
-    mahoraga.location = (0.0, 2.2, -3.5)  # Hidden underground until summoned at frame 255!
+    mahoraga.location = (0.0, 2.2, -3.8)
     mahoraga.rotation_euler = (0.0, 0.0, math.pi)
+    agito.location = (-2.0, 2.2, -3.8)
+    agito.rotation_euler = (0.0, 0.0, math.pi)
 
-    return gojo, sukuna, mahoraga
+    return gojo, sukuna, mahoraga, agito, props
 
 
 if __name__ == "__main__":
     build_characters()
-    print("Detailed Gojo, Sukuna, and Mahoraga built successfully.")
+    print("Detailed Gojo, Sukuna, Mahoraga, Agito, and fight props built successfully.")

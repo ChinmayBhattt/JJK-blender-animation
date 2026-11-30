@@ -26,7 +26,7 @@ def clear_scene():
 def setup_render_and_world(scene):
     scene.render.engine = "BLENDER_EEVEE"
     scene.frame_start = 1
-    scene.frame_end = 480
+    scene.frame_end = 720
     scene.frame_current = 1
     scene.render.fps = 24
     scene.render.resolution_x = 1280
@@ -186,6 +186,10 @@ def build_shinjuku_street():
             depth = rng.uniform(8.5, 13.5)
             width = rng.uniform(10.0, 14.0)
             height = rng.uniform(14.0, 38.0)
+            # Leave central east block (side==1, y in [-10, 19]) for the Battle Rooftop Building!
+            if side == 1 and -10.0 <= y <= 18.0:
+                y += depth + 1.5
+                continue
             x = side * (13.8 + width * 0.5)
             bldg_specs.append((f"Bldg_{side}_{int(y)}", (x, y + depth * 0.5, height * 0.5), (width, depth, height), rng.choice(bldg_mats), side))
             y += depth + rng.uniform(1.0, 2.8)
@@ -282,6 +286,79 @@ def build_shinjuku_street():
         chunk.rotation_euler = (rng.uniform(-5.0, 5.0), rng.uniform(-5.0, 5.0), rng.uniform(-5.0, 5.0))
         chunk.keyframe_insert(data_path="location", frame=480)
         chunk.keyframe_insert(data_path="rotation_euler", frame=480)
+
+    # =========================================================================
+    # DESTRUCTIBLE SHINJUKU ROOFTOP ARENA (X: 11..29, Y: -9..19, Z_ROOF = 14.0m)
+    # =========================================================================
+    roof_col = get_or_create_collection("Shinjuku_Rooftop", env_col)
+    mat_concrete = make_toon_material("Mat_RoofConcrete", (0.48, 0.47, 0.46), (0.26, 0.25, 0.26), rim_strength=0.06)
+    mat_hvac = make_toon_material("Mat_RoofHVAC", (0.62, 0.65, 0.68), (0.34, 0.36, 0.40), rim_strength=0.08)
+
+    # Main 4-story building body below Z = 14.0m
+    add_box("BattleBldg_Body", (20.0, 5.0, 7.0), (18.0, 28.0, 14.0), mat_bldg_cool, roof_col)
+    for fl in range(1, 4):
+        add_box(f"BattleBldg_Win_{fl}", (10.95, 5.0, fl * 3.6), (0.12, 24.0, 1.8), mat_glass, roof_col)
+
+    # Rooftop parapet walls (with breakable sections)
+    add_box("Roof_Parapet_W", (11.2, 5.0, 14.45), (0.4, 28.0, 0.9), mat_concrete, roof_col)
+    add_box("Roof_Parapet_E", (28.8, 5.0, 14.45), (0.4, 28.0, 0.9), mat_concrete, roof_col)
+    add_box("Roof_Parapet_N", (20.0, 18.8, 14.45), (18.0, 0.4, 0.9), mat_concrete, roof_col)
+    add_box("Roof_Parapet_S", (20.0, -8.8, 14.45), (18.0, 0.4, 0.9), mat_concrete, roof_col)
+
+    # Rooftop Stairwell Penthouse & Water Tank (partially wrecked during 3v1 + Hollow Purple!)
+    pent = add_box("Roof_Penthouse", (25.5, 13.5, 15.8), (4.2, 5.0, 3.6), mat_concrete, roof_col)
+    add_box("Roof_WaterTank", (25.5, 13.5, 18.4), (2.2, 2.2, 1.8), mat_hvac, roof_col)
+    add_box("Roof_Antenna", (25.5, 13.5, 20.8), (0.15, 0.15, 3.6), mat_pole, roof_col)
+
+    # Destructible HVAC units & AC boxes across rooftop (launch/smash at frames 320, 420, 570!)
+    hvac_specs = [
+        ("Roof_HVAC_1", (15.5, 10.5, 14.65), (1.8, 1.2, 1.3), 322),
+        ("Roof_HVAC_2", (15.5, 12.2, 14.65), (1.8, 1.2, 1.3), 348),
+        ("Roof_HVAC_3", (23.5, 1.5, 14.65), (2.0, 1.4, 1.3), 415),
+        ("Roof_HVAC_4", (14.5, -2.5, 14.65), (1.6, 1.2, 1.2), 566),
+        ("Roof_HVAC_5", (24.0, -4.5, 14.65), (2.2, 1.3, 1.3), 568),
+    ]
+    for hname, hloc, hsize, f_smash in hvac_specs:
+        hobj = add_box(hname, hloc, hsize, mat_hvac, roof_col)
+        hobj.keyframe_insert(data_path="location", frame=f_smash - 1)
+        hobj.keyframe_insert(data_path="rotation_euler", frame=f_smash - 1)
+        hobj.location = (hloc[0] + rng.uniform(-3.5, 3.5), hloc[1] + rng.uniform(-3.5, 3.5), 14.65 + rng.uniform(1.8, 5.5))
+        hobj.rotation_euler = (rng.uniform(-2.2, 2.2), rng.uniform(-2.2, 2.2), rng.uniform(-2.5, 2.5))
+        hobj.keyframe_insert(data_path="location", frame=f_smash + 22)
+        hobj.keyframe_insert(data_path="rotation_euler", frame=f_smash + 22)
+        hobj.location = (hobj.location.x + rng.uniform(-1.5, 1.5), hobj.location.y + rng.uniform(-1.5, 1.5), 14.5)
+        hobj.keyframe_insert(data_path="location", frame=f_smash + 42)
+
+    # Rooftop Rubble Chunks (erupt on rooftop impacts: 330, 566 Hollow Purple, 672 World Cutting Slash)
+    for idx in range(24):
+        rx = 19.5 + rng.uniform(-6.5, 6.5)
+        ry = 5.0 + rng.uniform(-8.0, 8.0)
+        rc = add_box(f"Roof_Rubble_{idx}", (rx, ry, 13.7), (rng.uniform(0.28, 0.72), rng.uniform(0.28, 0.72), rng.uniform(0.12, 0.28)), mat_concrete, roof_col)
+        rc.rotation_euler = (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, math.tau))
+        rc.keyframe_insert(data_path="location", frame=326)
+        rc.keyframe_insert(data_path="rotation_euler", frame=326)
+        # First rooftop clash pop
+        rc.location = (rx + rng.uniform(-0.8, 0.8), ry + rng.uniform(-0.8, 0.8), 14.15 + rng.uniform(0.0, 1.5))
+        rc.keyframe_insert(data_path="location", frame=346)
+        # Settle slightly before Hollow Purple blast
+        rc.location = (rx + rng.uniform(-1.0, 1.0), ry + rng.uniform(-1.0, 1.0), 14.12)
+        rc.keyframe_insert(data_path="location", frame=563)
+        rc.keyframe_insert(data_path="rotation_euler", frame=563)
+        # Unlimited Hollow Purple rooftop devastation (565-610)!
+        rc.location = (rx + rng.uniform(-3.0, 3.0), ry + rng.uniform(-3.0, 3.0), 14.5 + rng.uniform(2.5, 8.5))
+        rc.rotation_euler = (rng.uniform(-4.0, 4.0), rng.uniform(-4.0, 4.0), rng.uniform(-4.0, 4.0))
+        rc.keyframe_insert(data_path="location", frame=595)
+        rc.keyframe_insert(data_path="rotation_euler", frame=595)
+        rc.location = (rx + rng.uniform(-3.5, 3.5), ry + rng.uniform(-3.5, 3.5), 14.14)
+        rc.keyframe_insert(data_path="location", frame=622)
+
+    # Penthouse gets sliced/shifted slightly on World Cutting Slash (frame 672)!
+    pent.keyframe_insert(data_path="location", frame=670)
+    pent.keyframe_insert(data_path="rotation_euler", frame=670)
+    pent.location = (25.8, 13.8, 15.65)
+    pent.rotation_euler = (0.08, -0.06, 0.04)
+    pent.keyframe_insert(data_path="location", frame=688)
+    pent.keyframe_insert(data_path="rotation_euler", frame=688)
 
     return env_col
 
